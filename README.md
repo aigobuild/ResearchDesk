@@ -19,7 +19,7 @@ Research Desk is one workspace in the AIGOBUILD product-workspaces app (React + 
 | **Assistant** | Ask questions over the collection context with source citations (connect a provider in Connections). |
 | **Themes** | Teal, Violet, Amber, and Rose — instant recolors of accents, buttons, charts, and glows, remembered across reloads. |
 
-The author signature sits bottom-right as a frosted **ARTHUR BEST** chip, and the board logo is a bright glass tile in the sidebar.
+The board logo is a bright glass tile in the sidebar, and the workspace footer stays clean and uncluttered.
 
 ## Try it
 
