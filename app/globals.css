@@ -173,18 +173,6 @@
 .research-workspace .workspace-brand-lockup small{font-size:11px;color:#bfe9ec;letter-spacing:.09em}
 .research-workspace .research-brand{min-height:68px}
 .research-workspace .ai-spark{width:46px;height:46px;color:#8ce8f5;filter:drop-shadow(0 0 14px rgba(115,213,207,.55))}
-/* Author signature, bottom right */
-.research-author{
-  position:fixed;right:18px;bottom:18px;z-index:60;
-  padding:10px 17px;border-radius:999px;
-  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
-  border:1px solid rgba(255,255,255,.22);color:#fff;
-  font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 32px rgba(0,0,0,.4);
-  pointer-events:none;
-}
-@media(max-width:700px){.research-author{right:12px;bottom:12px;padding:8px 13px;font-size:11px}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .research-workspace :is(.research-sidebar,.research-header,.research-ai,.source-list,.source-reader,.ai-composer,.dialog){background:#162227}
 }
@@ -292,16 +280,7 @@
 .research-workspace .research-ai .ai-empty{margin:auto 0;padding:0}
 .research-workspace .research-ai .ai-panel .ai-composer{margin:0 16px 14px;padding:12px;border-radius:16px;background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .research-workspace .research-ai .ai-composer textarea{min-height:72px;max-height:160px}
-.research-workspace .research-author{
-  position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  height:38px;min-height:38px;padding:0 18px;right:auto;bottom:auto;
-  border-top:1px solid rgba(255,255,255,.12);border-radius:0;
-  background:rgba(255,255,255,.03);box-shadow:none;
-  -webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;
-  color:rgba(222,238,242,.52);font-size:8px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-}
-.research-workspace .research-author b{font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.86)}
-
+.research-workspace .research-workspace 
 /* Source list header aligns with the row grid; reader actions stay compact. */
 @media(min-width:1251px){
   .research-workspace .section-label{grid-template-columns:18px minmax(0,1fr) 40px 52px}
@@ -344,8 +323,7 @@
 @media(max-width:1000px){
   .research-workspace .research-ai{display:none}
   .research-workspace[data-mobile-pane=assistant] .research-ai{display:flex}
-  .research-workspace .research-author{height:34px;min-height:34px;padding:0 14px}
-  .research-workspace .research-brand{padding:0 16px}
+  .research-workspace   .research-workspace .research-brand{padding:0 16px}
 }
 @media(max-width:700px){
   .research-workspace .palette-switch{display:none}

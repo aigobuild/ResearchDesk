@@ -1,6 +1,6 @@
 # RESEARCH DESK — Sources & Notes, in Glass
 
-A full-stack research workspace: collect sources, connect notes, compare data, and ask questions with citations — now wrapped in a whole-app glass interface with instant color themes. Built by Arthur Best.
+A full-stack research workspace: collect sources, connect notes, compare data, and ask questions with citations — now wrapped in a whole-app glass interface with instant color themes.
 
 **Live app:** https://arthur-product-workspaces.icyash1.chatgpt.site/research
 

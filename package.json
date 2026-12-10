@@ -1,5 +1,5 @@
 {
-  "name": "site-creator-vinext-starter",
+  "name": "research-desk",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -84,5 +84,6 @@
     "miniflare": {
       "sharp": "0.35.4"
     }
-  }
+  },
+  "description": "Research Desk \u2014 full-stack sources & notes workspace in whole-app glass."
 }

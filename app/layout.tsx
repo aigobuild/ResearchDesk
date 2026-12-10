@@ -1,11 +1,10 @@
-import WhizzyPreview from "./whizzy-preview";
 import type { Metadata } from "next";
 import "./globals.css";
 import { WorkspaceProvider } from "./components/workspace-state";
 
 export const metadata: Metadata = {
-  title: "DevSpace · Workroom · Research Desk · Fieldwork · System Studio",
-  description: "Practical coding, document, research, planning and visual design workspaces built by Arthur Best.",
+  title: "Research Desk | Sources & Notes",
+  description: "A full-stack sources and notes workspace with collections, linked notes, citations, and an AI assistant.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
@@ -19,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased"><WorkspaceProvider>{children}</WorkspaceProvider><WhizzyPreview /></body>
+      <body className="antialiased"><WorkspaceProvider>{children}</WorkspaceProvider></body>
     </html>
   );
 }
