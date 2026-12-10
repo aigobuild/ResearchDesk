@@ -2,7 +2,7 @@
 
 A full-stack research workspace: collect sources, connect notes, compare data, and ask questions with citations — now wrapped in a whole-app glass interface with instant color themes.
 
-**Live app:** https://arthur-product-workspaces.icyash1.chatgpt.site/research
+**Live app:** https://aigobuild.github.io/ResearchDesk/
 
 ![Research Desk — whole-app glass with instant color themes](screenshot.png)
 
@@ -34,7 +34,7 @@ The board logo is a bright glass tile in the sidebar, and the workspace footer s
 
 **Simulated:** the seed collection (“Client portal research”) is demonstration data. The assistant needs a connected provider; without one it stays in its honest “Not connected” state. No real web articles are fetched unless you import a URL yourself.
 
-**Not connected:** this GitHub repository is the source code. The live app runs on its hosted workspace (link above) — it needs its API routes and database, so it is not served from GitHub Pages.
+**Not connected:** this GitHub repository is the source code, and GitHub Pages serves the project landing page linked above. The full workspace needs its API routes and database, so it runs on its hosted backend.
 
 ## Run locally
 
