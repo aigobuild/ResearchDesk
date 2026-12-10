@@ -1,0 +1,10 @@
+import {execFileSync} from 'node:child_process';
+import {createInterface} from 'node:readline';
+import assert from 'node:assert/strict';
+if(process.stdin.isTTY)execFileSync('stty',['-echo'],{stdio:'inherit'});
+console.log('Ready for private sandbox key on stdin.');
+const line=await new Promise(resolve=>{const r=createInterface({input:process.stdin});r.once('line',v=>{r.close();resolve(v)})});
+const key=String(line).trim();
+const headers={'Content-Type':'application/json','oai-authenticated-user-id':'test-workspace-owner','oai-authenticated-user-email':'workspace-tests@sites.test'};
+const r=await fetch('http://127.0.0.1:8788/api/sandbox',{method:'POST',headers,body:JSON.stringify({apiKey:key,data:{entry:'index.html',theme:'orange',files:{'index.html':'<h1>Sandbox test</h1>','message.txt':'workspace-sandbox-ok'}},command:"node -e \"console.log(require('fs').readFileSync('message.txt','utf8'));process.exit(3)\""})});
+const b=await r.json();assert.equal(r.status,200,JSON.stringify(b));assert.match(b.stdout,/workspace-sandbox-ok/);assert.equal(b.exitCode,3);console.log('PASS: E2B executed uploaded files and returned stdout with real exit code 3.');process.exit(0);

@@ -1,0 +1,10 @@
+import { and,eq,sql } from 'drizzle-orm';
+import { getDb } from '../../../../db';
+import { records,revisions } from '../../../../db/schema';
+import { validateData } from '../../../../lib/contracts';
+import { fail,HttpError,jsonBody,owner,result } from '../../../../lib/http';
+import { ownedRecord,publicRecord } from '../../../../lib/records';
+export const dynamic='force-dynamic';
+type Context={params:Promise<{id:string}>};
+export async function GET(_req:Request,ctx:Context){try{return result({record:publicRecord(await ownedRecord((await ctx.params).id,await owner()))});}catch(e){return fail(e);}}
+export async function PATCH(req:Request,ctx:Context){try{const uid=await owner(),id=(await ctx.params).id,b=await jsonBody(req),old=await ownedRecord(id,uid);if(!Number.isInteger(b.version)||b.version!==old.version)throw new HttpError(409,'A newer version exists. Reload this project before saving, or export your current edits.');const name=b.name??old.name;if(typeof name!=='string'||!name.trim()||name.length>120)throw new HttpError(400,'Use a name of 1–120 characters.');const body=b.data===undefined?old.body:JSON.stringify(validateData(old.kind,b.data)),now=new Date().toISOString(),version=old.version+1,archivedAt=b.archived===undefined?old.archivedAt:b.archived?now:null;const db=getDb();const update=db.update(records).set({name:name.trim(),body,version,updatedAt:now,archivedAt}).where(and(eq(records.id,id),eq(records.ownerId,uid),eq(records.version,old.version))).returning();const revision=db.insert(revisions).select(db.select({id:sql<string>`${crypto.randomUUID()}`.as('id'),recordId:records.id,ownerId:records.ownerId,version:records.version,name:records.name,body:records.body,createdAt:sql<string>`${now}`.as('created_at')}).from(records).where(and(eq(records.id,id),eq(records.ownerId,uid),eq(records.version,version)))).onConflictDoNothing();const [changed]=await db.batch([update,revision]);if(!changed.length)throw new HttpError(409,'Another save finished first. Reload or export your edits.');return result({record:publicRecord(changed[0])});}catch(e){return fail(e);}}

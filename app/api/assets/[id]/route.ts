@@ -1,0 +1,4 @@
+import {env} from 'cloudflare:workers';
+import {fail,HttpError,owner} from '../../../../lib/http';
+import {assetKey} from '../route';
+export async function GET(_req:Request,ctx:{params:Promise<{id:string}>}){try{const uid=await owner(),{id}=await ctx.params;if(!/^[a-f0-9-]{36}$/.test(id))throw new HttpError(404,'Image not found.');const bucket=(env as unknown as {BUCKET?:R2Bucket}).BUCKET;if(!bucket)throw new HttpError(503,'Image storage is unavailable.');const object=await bucket.get(await assetKey(uid,id));if(!object)throw new HttpError(404,'Image not found for this account.');return new Response(object.body,{headers:{'Content-Type':object.httpMetadata?.contentType||'application/octet-stream','Cache-Control':'private, max-age=300','X-Content-Type-Options':'nosniff'}})}catch(e){return fail(e)}}

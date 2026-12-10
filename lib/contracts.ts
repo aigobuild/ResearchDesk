@@ -1,0 +1,30 @@
+import { z } from 'zod';
+export const kindSchema=z.enum(['code','document','research','board','design-system']);
+export type Kind=z.infer<typeof kindSchema>;
+export type CodeData={files:Record<string,string>;entry:string;theme:string;lastRun?:string};
+export type DocumentData={cover?:boolean;html:string;dataset:string[][];pageSize:string;margins:string};
+export type Source={id:string;title:string;type:'text'|'csv'|'url';text:string;url?:string;tags:string[];added:string};
+export type Note={id:string;sourceId:string;text:string;quote:string};
+export type ResearchData={sources:Source[];notes:Note[]};
+export type BoardNode={id:string;type:'note'|'image'|'checklist';x:number;y:number;width:number;height:number;title:string;text:string;src?:string;color:string;items:{id:string;text:string;done:boolean}[]};
+export type BoardEdge={id:string;source:string;target:string;label:string};
+export type BoardData={nodes:BoardNode[];edges:BoardEdge[]};
+export type DesignSystemData={description:string;palette:{background:string;surface:string;raised:string;ink:string;muted:string;accent:string;accentSoft:string;border:string};typography:{display:'Editorial serif'|'Modern sans'|'Geometric sans';body:'Neutral sans'|'Humanist sans'|'Technical sans'};radius:number;vibe:string;preview:{eyebrow:string;headline:string;body:string;button:string;metric:string}};
+export type Data=CodeData|DocumentData|ResearchData|BoardData|DesignSystemData;
+export type WorkspaceRecord={id:string;kind:Kind;name:string;data:Data;version:number;createdAt:string;updatedAt:string;archivedAt:string|null};
+export function validPath(path:string){return path.length>0&&path.length<=160&&!path.startsWith('/')&&!path.includes('\\')&&!path.split('/').some(s=>s==='..'||s==='')&&/^[\w. /-]+$/.test(path);}
+const fileMap=z.record(z.string().max(180_000)).refine(v=>Object.keys(v).length>0&&Object.keys(v).length<=60&&Object.keys(v).every(validPath),'Use 1–60 files with relative workspace paths.');
+export const codeSchema=z.object({files:fileMap,entry:z.string().max(160),theme:z.string().max(40),lastRun:z.string().max(30_000).optional()}).refine(v=>v.entry in v.files,'The entry file must exist.');
+export const documentSchema=z.object({cover:z.boolean().optional(),html:z.string().max(300_000),dataset:z.array(z.array(z.string().max(1000)).max(30)).max(1000),pageSize:z.enum(['A4','Letter']),margins:z.enum(['Normal','Narrow','Wide'])});
+export const researchSchema=z.object({sources:z.array(z.object({id:z.string().max(80),title:z.string().min(1).max(150),type:z.enum(['text','csv','url']),text:z.string().max(80_000),url:z.string().max(2048).url().refine(v=>/^https?:\/\//i.test(v),'Use an HTTP or HTTPS URL.').optional(),tags:z.array(z.string().max(30)).max(12),added:z.string().max(40)})).max(100),notes:z.array(z.object({id:z.string().max(80),sourceId:z.string().max(80),text:z.string().min(1).max(5000),quote:z.string().max(3000)})).max(200)});
+export const boardSchema=z.object({nodes:z.array(z.object({id:z.string().min(1).max(80),type:z.enum(['note','image','checklist']),x:z.number().finite().min(-20000).max(20000),y:z.number().finite().min(-20000).max(20000),width:z.number().finite().min(160).max(1200),height:z.number().finite().min(100).max(1600),title:z.string().max(150),text:z.string().max(10000),src:z.string().regex(/^(?:\/api\/assets\/[a-f0-9-]{36}|\/canvas\/(?:architecture|desk)\.png)$/).optional(),color:z.enum(['neutral','lavender','sand']),items:z.array(z.object({id:z.string().max(80),text:z.string().max(500),done:z.boolean()})).max(50)})).max(150),edges:z.array(z.object({id:z.string().max(80),source:z.string().max(80),target:z.string().max(80),label:z.string().max(100)})).max(300)}).superRefine((b,ctx)=>{const ids=new Set(b.nodes.map(n=>n.id));if(ids.size!==b.nodes.length||new Set(b.edges.map(e=>e.id)).size!==b.edges.length||b.edges.some(e=>!ids.has(e.source)||!ids.has(e.target)||e.source===e.target))ctx.addIssue({code:z.ZodIssueCode.custom,message:'Use unique blocks and valid connections.'});});
+export const designSystemSchema=z.object({description:z.string().max(300),palette:z.object({background:z.string().regex(/^#[\da-fA-F]{6}$/),surface:z.string().regex(/^#[\da-fA-F]{6}$/),raised:z.string().regex(/^#[\da-fA-F]{6}$/),ink:z.string().regex(/^#[\da-fA-F]{6}$/),muted:z.string().regex(/^#[\da-fA-F]{6}$/),accent:z.string().regex(/^#[\da-fA-F]{6}$/),accentSoft:z.string().regex(/^#[\da-fA-F]{6}$/),border:z.string().regex(/^#[\da-fA-F]{6}$/)}),typography:z.object({display:z.enum(['Editorial serif','Modern sans','Geometric sans']),body:z.enum(['Neutral sans','Humanist sans','Technical sans'])}),radius:z.number().int().min(0).max(24),vibe:z.string().min(2).max(50),preview:z.object({eyebrow:z.string().max(60),headline:z.string().min(3).max(100),body:z.string().max(220),button:z.string().max(40),metric:z.string().max(40)})});
+export function validateData(kind:Kind,data:unknown):Data{return kind==='code'?codeSchema.parse(data):kind==='document'?documentSchema.parse(data):kind==='board'?boardSchema.parse(data):kind==='design-system'?designSystemSchema.parse(data):researchSchema.parse(data);}
+export function parseCSV(text:string):string[][] {
+ if(text.length>500_000)throw Error('CSV must be smaller than 500 KB.');
+ const rows:string[][]=[];let row:string[]=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}else cell+=c;}
+ if(quoted)throw Error('The CSV has an unclosed quoted field.');row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
+ if(rows.length<2||rows.length>1000||rows.some(r=>r.length>30))throw Error('Use a CSV with a header and 1–999 data rows, up to 30 columns.');if(rows.some(r=>r.some(v=>v.length>1000)))throw Error('CSV cells must be under 1,000 characters.');return rows;
+}
+export function csvText(rows:string[][]):string{return rows.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\n');}
