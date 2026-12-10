@@ -1,6 +1,7 @@
 'use client';
+import Link from 'next/link';
 import { useEffect,useRef,useState,type ReactNode } from 'react';
-import { Archive,ArrowRight,Check,Folder,Hexagon,PlugZap,Send,Sparkles,X,Palette } from 'lucide-react';
+import { Archive,ArrowRight,Check,ChevronDown,Code2,FileText,Folder,Globe2,Hexagon,Link2,PlugZap,Send,Sparkles,X,Palette } from 'lucide-react';
 import { api,useConnection } from './workspace-state';
 import type { WorkspaceRecord } from '../../lib/contracts';
 export function Logo({kind}:{kind:string}){return kind==='code'?<Hexagon className="logo-mark" size={24}/>:kind==='document'?<svg className="logo-mark workroom-mark" width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><path d="M0 3h10l7 10L10 23Zm17 10L24 3h10L24 23Z" fill="currentColor"/></svg>:kind==='design-system'?<Palette className="logo-mark" size={24}/>:<svg className="logo-mark research-mark" width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="9" cy="9.5" r="3.1" stroke="currentColor" strokeWidth="2"/><circle cx="23" cy="11.5" r="3.1" stroke="currentColor" strokeWidth="2"/><circle cx="12.5" cy="23" r="3.1" stroke="currentColor" strokeWidth="2"/><path d="M11.9 10.6 20 11.1M10.2 12.4l1.5 7.5M21.1 14.4l-6.4 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>}

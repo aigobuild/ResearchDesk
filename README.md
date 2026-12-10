@@ -34,7 +34,7 @@ The board logo is a bright glass tile in the sidebar, and the workspace footer s
 
 **Simulated:** the seed collection (“Client portal research”) is demonstration data. The assistant needs a connected provider; without one it stays in its honest “Not connected” state. No real web articles are fetched unless you import a URL yourself.
 
-**Not connected:** this GitHub repository is the source code, and GitHub Pages serves the project landing page linked above. The full workspace needs its API routes and database, so it runs on its hosted backend.
+**Not connected:** this GitHub repository is the source code, and GitHub Pages serves a static demo build of the workspace linked above (seed data; saves, source fetching, and AI need the hosted backend with its API routes and database).
 
 ## Run locally
 
